@@ -20,3 +20,10 @@ def fill_missing_values(df, log):
     df["Y Coordinate (State Plane)"] = df["Y Coordinate (State Plane)"].fillna(median_y)
     log.add("fill_y_coordinate", f"Filled {n_y} values with median {median_y}", "Number column, median is safe from outliers")
     return df
+
+def remove_duplicates(df, log):
+    n_before = len(df)
+    deduped = df.drop_duplicates()
+    n_removed = n_before - len(deduped)
+    log.add("remove_duplicates", f"Removed {n_removed} duplicate rows", "Exact duplicate rows found" if n_removed else "No exact duplicate rows found")
+    return deduped
