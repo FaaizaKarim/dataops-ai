@@ -27,3 +27,15 @@ def remove_duplicates(df, log):
     n_removed = n_before - len(deduped)
     log.add("remove_duplicates", f"Removed {n_removed} duplicate rows", "Exact duplicate rows found" if n_removed else "No exact duplicate rows found")
     return deduped
+
+def strip_whitespace(df, log):
+    df = df.copy()
+    text_cols = df.select_dtypes(include="object").columns
+    n_changed = 0
+    for col in text_cols:
+        original = df[col]
+        stripped = original.str.strip()
+        n_changed += int((original.fillna("") != stripped.fillna("")).sum())
+        df[col] = stripped
+    log.add("strip_whitespace", f"Changed {n_changed} values", "Removed leading and trailing spaces from text columns")
+    return df
