@@ -25,3 +25,16 @@ Quality score improved from 90.9 to 98.1, and every cleaning decision is recorde
 6. Run the tests: `python -m pytest tests`
 
 The cleaned file and the audit report are saved in `data/processed/`.
+
+## Project Structure
+
+- `main.py`: pipeline chalane wali file
+- `src/ingestion.py`: CSV load karta hai
+- `src/cleaning.py`: saari cleaning functions
+- `src/cleaning_log.py`: har faisle ka record
+- `src/regex_rules.py`: Regex patterns
+- `src/schema.py`: column types ka naqsha
+- `src/quality.py`: quality score
+- `src/report.py`: audit report
+- `src/pipeline.py`: sab steps ek saath chalata hai
+- `tests/`: pytest tests
