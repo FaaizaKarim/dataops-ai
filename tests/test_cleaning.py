@@ -1,5 +1,5 @@
 import pandas as pd
-from src.cleaning import remove_duplicates, strip_whitespace, drop_empty_columns, cast_dates, enforce_schema, fill_missing_values
+from src.cleaning import remove_duplicates, strip_whitespace, drop_empty_columns, cast_dates, enforce_schema, fill_missing_values, fix_html_entities
 from src.cleaning_log import CleaningLog
 
 
@@ -40,3 +40,8 @@ def test_fill_missing_values_uses_unknown_and_median():
     out = fill_missing_values(df, CleaningLog())
     assert out["Descriptor"].tolist() == ["Noise", "Unknown", "Parking"]
     assert out["Y Coordinate (State Plane)"].tolist() == [10.0, 20.0, 30.0]
+
+def test_fix_html_entities_converts_entity():
+    df = pd.DataFrame({"street": ["YOLANDA S&AACUTE;NCHEZ PL", "MAIN STREET"]})
+    out = fix_html_entities(df, CleaningLog())
+    assert out["street"].tolist() == ["YOLANDA SÁNCHEZ PL", "MAIN STREET"]
