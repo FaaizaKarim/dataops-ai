@@ -1,5 +1,5 @@
 import pandas as pd
-from src.cleaning import remove_duplicates, strip_whitespace, drop_empty_columns, cast_dates, enforce_schema, fill_missing_values, fix_html_entities
+from src.cleaning import remove_duplicates, strip_whitespace, drop_empty_columns, cast_dates, enforce_schema, fill_missing_values, fix_html_entities, flag_outliers_iqr
 from src.cleaning_log import CleaningLog
 
 
@@ -45,3 +45,10 @@ def test_fix_html_entities_converts_entity():
     df = pd.DataFrame({"street": ["YOLANDA S&AACUTE;NCHEZ PL", "MAIN STREET"]})
     out = fix_html_entities(df, CleaningLog())
     assert out["street"].tolist() == ["YOLANDA SÁNCHEZ PL", "MAIN STREET"]
+
+
+def test_flag_outliers_iqr_flags_but_keeps_rows():
+    df = pd.DataFrame({"x": [1, 2, 3, 4, 5, 100]})
+    out = flag_outliers_iqr(df, CleaningLog(), "x")
+    assert len(out) == 6
+    assert out["is_outlier"].tolist() == [False, False, False, False, False, True]
