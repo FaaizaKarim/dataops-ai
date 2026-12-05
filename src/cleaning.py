@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 import html
 from src.regex_rules import HTML_ENTITY_PATTERN
+from src.schema import SCHEMA
 
 def drop_empty_columns(df, log, threshold=0.99):
     empty_share = df.isna().mean()
@@ -82,4 +83,21 @@ def fix_html_entities(df, log):
             df.loc[has_entity, col] = df.loc[has_entity, col].map(lambda v: html.unescape(v.lower()).upper())
             total += n
     log.add("fix_html_entities", f"Fixed {total} values with HTML entities", "Converted entities like &AACUTE; to real characters")
+    return df
+
+def enforce_schema(df, log, schema=SCHEMA):
+    df = df.copy()
+    for col, kind in schema.items():
+        if col not in df.columns:
+            continue
+        before_missing = int(df[col].isna().sum())
+        if kind == "zip":
+            nums = pd.to_numeric(df[col], errors="coerce")
+            df[col] = nums.astype("Int64").astype("string")
+        elif kind == "int":
+            df[col] = pd.to_numeric(df[col], errors="coerce").astype("Int64")
+        elif kind == "float":
+            df[col] = pd.to_numeric(df[col], errors="coerce").astype("float64")
+        failed = int(df[col].isna().sum()) - before_missing
+        log.add("enforce_schema", f"{col} -> {kind}: {failed} values could not be converted", "Type set from schema file")
     return df
