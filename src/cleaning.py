@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+import html
 
 
 def drop_empty_columns(df, log, threshold=0.99):
@@ -67,4 +68,18 @@ def flag_outliers_iqr(df, log, column, factor=1.5):
     df["is_outlier"] = flag
     n_flagged = int(flag.sum())
     log.add("flag_outliers_iqr", f"{column}: flagged {n_flagged} values above {round(float(upper), 2)}", "IQR rule, flagged only and not removed")
+    return df
+
+
+def fix_html_entities(df, log):
+    df = df.copy()
+    pattern = r"&[A-Za-z]+;|&#\d+;"
+    total = 0
+    for col in df.select_dtypes(include="object").columns:
+        has_entity = df[col].str.contains(pattern, regex=True, na=False)
+        n = int(has_entity.sum())
+        if n:
+            df.loc[has_entity, col] = df.loc[has_entity, col].map(lambda v: html.unescape(v.lower()).upper())
+            total += n
+    log.add("fix_html_entities", f"Fixed {total} values with HTML entities", "Converted entities like &AACUTE; to real characters")
     return df
