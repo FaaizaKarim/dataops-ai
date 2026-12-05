@@ -1,6 +1,5 @@
 import pandas as pd
-
-from src.cleaning import remove_duplicates, strip_whitespace, drop_empty_columns, cast_dates
+from src.cleaning import remove_duplicates, strip_whitespace, drop_empty_columns, cast_dates, enforce_schema
 from src.cleaning_log import CleaningLog
 
 
@@ -25,3 +24,10 @@ def test_cast_dates_handles_both_formats():
     out = cast_dates(df, CleaningLog(), ["d"])
     assert out["d"].iloc[0] == pd.Timestamp("2015-12-31 23:59:45")
     assert out["d"].iloc[1] == pd.Timestamp("2016-01-02 00:55:00")
+
+def test_enforce_schema_makes_zip_text():
+    df = pd.DataFrame({"Incident Zip": [10034.0, 11105.0, None]})
+    out = enforce_schema(df, CleaningLog())
+    assert out["Incident Zip"].iloc[0] == "10034"
+    assert out["Incident Zip"].iloc[1] == "11105"
+    assert pd.isna(out["Incident Zip"].iloc[2])
