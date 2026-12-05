@@ -1,4 +1,7 @@
 import pandas as pd
+import numpy as np
+
+
 def drop_empty_columns(df, log, threshold=0.99):
     empty_share = df.isna().mean()
     to_drop = empty_share[empty_share >= threshold].index.tolist()
@@ -52,4 +55,16 @@ def cast_dates(df, log, columns):
         failed = int((parsed.isna() & s.notna()).sum())
         df[col] = parsed
         log.add("cast_dates", f"{col}: {failed} values could not be converted", "Converted text to datetime using two known formats")
+    return df
+
+
+def flag_outliers_iqr(df, log, column, factor=1.5):
+    df = df.copy()
+    q1 = df[column].quantile(0.25)
+    q3 = df[column].quantile(0.75)
+    upper = q3 + factor * (q3 - q1)
+    flag = np.where(df[column].isna(), False, df[column] > upper)
+    df["is_outlier"] = flag
+    n_flagged = int(flag.sum())
+    log.add("flag_outliers_iqr", f"{column}: flagged {n_flagged} values above {round(float(upper), 2)}", "IQR rule, flagged only and not removed")
     return df
