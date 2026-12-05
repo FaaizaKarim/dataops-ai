@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 import html
-
+from src.regex_rules import HTML_ENTITY_PATTERN
 
 def drop_empty_columns(df, log, threshold=0.99):
     empty_share = df.isna().mean()
@@ -73,7 +73,7 @@ def flag_outliers_iqr(df, log, column, factor=1.5):
 
 def fix_html_entities(df, log):
     df = df.copy()
-    pattern = r"&[A-Za-z]+;|&#\d+;"
+    pattern = HTML_ENTITY_PATTERN
     total = 0
     for col in df.select_dtypes(include="object").columns:
         has_entity = df[col].str.contains(pattern, regex=True, na=False)
