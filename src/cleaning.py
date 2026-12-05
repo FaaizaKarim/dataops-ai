@@ -1,3 +1,4 @@
+import pandas as pd
 def drop_empty_columns(df, log, threshold=0.99):
     empty_share = df.isna().mean()
     to_drop = empty_share[empty_share >= threshold].index.tolist()
@@ -38,4 +39,17 @@ def strip_whitespace(df, log):
         n_changed += int((original.fillna("") != stripped.fillna("")).sum())
         df[col] = stripped
     log.add("strip_whitespace", f"Changed {n_changed} values", "Removed leading and trailing spaces from text columns")
+    return df
+
+def cast_dates(df, log, columns):
+    df = df.copy()
+    for col in columns:
+        s = df[col]
+        has_slash = s.str.contains("/", na=False)
+        a = pd.to_datetime(s.where(has_slash), format="%m/%d/%Y %I:%M:%S %p", errors="coerce")
+        b = pd.to_datetime(s.where(~has_slash), format="%m-%d-%y %H:%M", errors="coerce")
+        parsed = a.fillna(b)
+        failed = int((parsed.isna() & s.notna()).sum())
+        df[col] = parsed
+        log.add("cast_dates", f"{col}: {failed} values could not be converted", "Converted text to datetime using two known formats")
     return df
