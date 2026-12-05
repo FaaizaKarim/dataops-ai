@@ -1,5 +1,5 @@
 import pandas as pd
-from src.cleaning import remove_duplicates, strip_whitespace, drop_empty_columns, cast_dates, enforce_schema
+from src.cleaning import remove_duplicates, strip_whitespace, drop_empty_columns, cast_dates, enforce_schema, fill_missing_values
 from src.cleaning_log import CleaningLog
 
 
@@ -31,3 +31,12 @@ def test_enforce_schema_makes_zip_text():
     assert out["Incident Zip"].iloc[0] == "10034"
     assert out["Incident Zip"].iloc[1] == "11105"
     assert pd.isna(out["Incident Zip"].iloc[2])
+
+def test_fill_missing_values_uses_unknown_and_median():
+    df = pd.DataFrame({
+        "Descriptor": ["Noise", None, "Parking"],
+        "Y Coordinate (State Plane)": [10.0, None, 30.0],
+    })
+    out = fill_missing_values(df, CleaningLog())
+    assert out["Descriptor"].tolist() == ["Noise", "Unknown", "Parking"]
+    assert out["Y Coordinate (State Plane)"].tolist() == [10.0, 20.0, 30.0]
