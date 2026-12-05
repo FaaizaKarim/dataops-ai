@@ -1,6 +1,6 @@
 import pandas as pd
 
-from src.cleaning import remove_duplicates, strip_whitespace, drop_empty_columns
+from src.cleaning import remove_duplicates, strip_whitespace, drop_empty_columns, cast_dates
 from src.cleaning_log import CleaningLog
 
 
@@ -19,3 +19,9 @@ def test_drop_empty_columns_drops_only_empty():
     out, dropped = drop_empty_columns(df, CleaningLog())
     assert list(out.columns) == ["a"]
     assert dropped == ["b"]
+
+def test_cast_dates_handles_both_formats():
+    df = pd.DataFrame({"d": ["12/31/2015 11:59:45 PM", "01-02-16 0:55"]})
+    out = cast_dates(df, CleaningLog(), ["d"])
+    assert out["d"].iloc[0] == pd.Timestamp("2015-12-31 23:59:45")
+    assert out["d"].iloc[1] == pd.Timestamp("2016-01-02 00:55:00")
