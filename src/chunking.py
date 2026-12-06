@@ -25,7 +25,17 @@ def chunk_text(text, source, max_chars=500):
             current = p
     if current:
         chunks.append(current)
-    return [
-        {"chunk_id": i, "source": source, "text": c}
-        for i, c in enumerate(chunks)
-    ]
+        
+    result = []
+    for i, c in enumerate(chunks):
+        first_line = c.split("\n")[0]
+        heading = first_line.lstrip("#").strip() if first_line.startswith("#") else ""
+        result.append({
+            "chunk_id": i,
+            "source": source,
+            "heading": heading,
+            "char_count": len(c),
+            "word_count": len(c.split()),
+            "text": c,
+        })
+    return result
