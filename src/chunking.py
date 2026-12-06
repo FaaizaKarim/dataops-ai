@@ -1,5 +1,18 @@
 def chunk_text(text, source, max_chars=500):
     paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
+
+    merged = []
+    i = 0
+    while i < len(paragraphs):
+        p = paragraphs[i]
+        if p.startswith("#") and i + 1 < len(paragraphs):
+            merged.append(p + "\n\n" + paragraphs[i + 1])
+            i += 2
+        else:
+            merged.append(p)
+            i += 1
+    paragraphs = merged
+
     chunks = []
     current = ""
     for p in paragraphs:
