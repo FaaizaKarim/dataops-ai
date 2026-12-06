@@ -1,0 +1,12 @@
+import os
+
+from src.documents import load_text
+from src.chunking import chunk_text
+from src.exporting import export_jsonl
+
+
+def run_rag_pipeline(input_path, output_path):
+    text = load_text(input_path)
+    source = os.path.basename(input_path)
+    chunks = chunk_text(text, source)
+    return export_jsonl(chunks, output_path)
