@@ -28,8 +28,11 @@ def chunk_text(text, source, max_chars=500):
         
     result = []
     for i, c in enumerate(chunks):
-        first_line = c.split("\n")[0]
-        heading = first_line.lstrip("#").strip() if first_line.startswith("#") else ""
+        heading = ""
+        for line in c.split("\n"):
+            if line.startswith("#"):
+                heading = line.lstrip("#").strip()
+                break
         result.append({
             "chunk_id": i,
             "source": source,
