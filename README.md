@@ -38,3 +38,9 @@ The cleaned file and the audit report are saved in `data/processed/`.
 - `src/report.py`: audit report
 - `src/pipeline.py`: sab steps ek saath chalata hai
 - `tests/`: pytest tests
+
+## Module B: AI Readiness
+
+Reads a Markdown document, splits it into chunks that keep each heading with its paragraph, adds metadata (heading, character count, word count), and exports the chunks as JSONL for RAG pipelines.
+
+Run both modules with one command: `python main.py`
