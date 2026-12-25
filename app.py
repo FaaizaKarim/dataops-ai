@@ -1,4 +1,4 @@
-import json
+﻿import json
 import re
 from pathlib import Path
 
@@ -8,7 +8,7 @@ import streamlit as st
 from src.exporting import export_parquet, query_parquet_duckdb
 
 st.set_page_config(page_title="DataOps AI", layout="wide")
-st.title("DataOps AI — Quality & RAG Console")
+st.title("DataOps AI : Quality & RAG Console")
 
 processed_dir = Path("data/processed")
 report_path = processed_dir / "report.txt"
@@ -64,5 +64,5 @@ with tab3:
             scored.append((score, r))
         scored.sort(key=lambda x: x[0], reverse=True)
         for score, r in scored[:5]:
-            st.markdown(f"**Score: {score}** — `{r['_file']}` | `{r.get('heading', 'untitled')}`")
+            st.markdown(f"**Score: {score}** : `{r['_file']}` | `{r.get('heading', 'untitled')}`")
             st.write(r.get("text", "")[:500])
